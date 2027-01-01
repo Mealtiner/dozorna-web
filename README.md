@@ -57,9 +57,9 @@ takže by byl potřeba souhlas vlastníka dat. Portál proto ukazuje výrobu po 
 
 `nastroje/zive.py` stáhne včerejšek a dnešek po čtvrthodinách a přepíše `zive.json`. Stačí Python 3.9, žádné další balíčky.
 
-Na GitHubu to dělá `.github/workflows/nasazeni.yml`: každých 10 minut (GitHub spouští s prodlevou, počítejte 10 až 30) stáhne data, sestaví web
-a nasadí ho na Pages. Když ČEPS neodpoví, nenasadí se nic a na webu zůstane poslední dobrá verze. `udrzba.yml` jednou týdně plán znovu potvrdí,
-protože GitHub ho ve veřejném repozitáři po 60 dnech bez změny vypíná. Na vlastním serveru stačí cron:
+Na GitHubu to dělá `.github/workflows/nasazeni.yml`: podle plánu každých 15 minut (GitHub plán nezaručuje a běhy zpožďuje nebo vynechává) stáhne data, sestaví web
+a nasadí ho na Pages. Když ČEPS neodpoví, nenasadí se nic a na webu zůstane poslední dobrá verze. GitHub plán ve veřejném repozitáři
+po 60 dnech bez změny vypíná, znovu ho potvrdí ruční spuštění `udrzba.yml`. Na vlastním serveru stačí cron:
 
 ```bash
 */10 * * * * python3 /cesta/nastroje/zive.py /cesta/k/webu/zive.json

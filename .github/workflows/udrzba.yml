@@ -1,9 +1,8 @@
 name: Údržba plánu
 
-# GitHub po 60 dnech bez změny v repozitáři vypíná plánované běhy. Tohle je jednou týdně znovu potvrdí.
+# GitHub po 60 dnech bez změny v repozitáři vypíná plánované běhy. Tohle je znovu potvrdí.
+# Zatím jen ručně: po prvním spuštění se plán nasazení nerozjel, souvislost není ověřená.
 on:
-  schedule:
-    - cron: '17 3 * * 1'
   workflow_dispatch:
 
 permissions:
