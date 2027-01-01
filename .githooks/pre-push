@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Na tarifu Free GitHub soukromý main nechrání, proto to hlídá tenhle hook.
+nuly=0000000000000000000000000000000000000000
+while read -r lref lsha rref rsha; do
+  [ "$rref" = "refs/heads/main" ] || continue
+  if [ "$lsha" = "$nuly" ]; then echo "pre-push: main se nesmí mazat"; exit 1; fi
+  if [ "$rsha" != "$nuly" ] && ! git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+    echo "pre-push: force-push na main je zakázaný"; exit 1; fi
+done

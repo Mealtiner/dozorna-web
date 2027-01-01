@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Zastaví commit, který by do gitu poslal tajemství.
+set -u
+spatne=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|mimogit-hesla/|tajne/' | grep -v '\.env\.example$')
+if [ -n "$spatne" ]; then echo "pre-commit: tyhle soubory do gitu nepatří:"; echo "$spatne"; exit 1; fi
+if command -v gitleaks >/dev/null 2>&1; then gitleaks protect --staged --no-banner --redact || exit 1
+else echo "pre-commit: gitleaks není nainstalovaný (brew install gitleaks), kontroluji jen názvy souborů"; fi

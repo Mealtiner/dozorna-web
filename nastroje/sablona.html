@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dozorna: elektrárny v Česku</title>
+<meta name="claude:search" content="Interaktivní portál o elektrárnách v Česku. Položená 3D mapa s malými modely, plochá mozaiková mapa, časová osa prosince 2026 hodinu po hodině, ručkové přístroje, grafy výroby v pěti podobách, přehled míst jako mozaika, žebříček, galerie nebo tabulka, toky přes hranice, ceny a časosběry z kamer. Vypadá jako panel v dozorně elektrárny. Atlas energetiky, energetický mix, mapa elektráren.">
+<meta name="description" content="Mapa {{POCET}} elektráren v Česku s výkonem, stavem, fotkami a 3D modely. Jádro, uhlí, teplárny, biomasa, plyn, voda, slunce a vítr hodinu po hodině, dovoz, vývoz a cena elektřiny.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#1a1f18">
+<meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ"><meta property="og:title" content="Dozorna: elektrárny v Česku hodinu po hodině"><meta property="og:description" content="{{POCET}} míst na mapě, 3D modely, fotky, kamery a časová osa výroby, vývozu a cen."><meta property="og:image" content="media/kam-dukovany.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a1f18'/%3E%3Cpath d='M4 16h7M21 16h7' stroke='%23c9d1be' stroke-width='4'/%3E%3Cpath d='M11 16L21 8' stroke='%23e8432f' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="styl.css">
+<script>try{var t=localStorage.getItem('je-smena');if(t&&!document.documentElement.dataset.theme)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="application/ld+json">{{JSONLD}}</script>
+</head>
+<body>
+<a class="preskoc" href="#elektrarny">Přeskočit mapu</a>
+<header class="lista">
+  <a class="znak" href="#mapa" aria-label="Dozorna, na začátek"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M0 12H9M25 12H34" stroke="currentColor" stroke-width="5"/><path class="noz" d="M9 12H25" stroke="var(--signal)" stroke-width="5"/></svg>Dozorna</a>
+  <nav aria-label="Oddíly"><a href="#mapa">Mapa</a><a href="#vyroba">Výroba</a><a href="#elektrarny">Elektrárny</a><a href="#emise">Emise</a><a href="#hranice">Hranice a cena</a><a href="#kamery">Kamery</a><a href="#data">Otázky a data</a></nav>
+  <div class="hledani"><label class="sr" for="hledej">Najít elektrárnu</label><input id="hledej" type="search" placeholder="Najít elektrárnu" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hledej-vys" aria-autocomplete="list"><ul id="hledej-vys" role="listbox" aria-label="Nalezené elektrárny" hidden></ul></div>
+  <button type="button" id="smena" title="Přepnout světlý a tmavý vzhled">Denní směna</button>
+</header>
+<main>
+<section id="mapa" aria-labelledby="h1">
+  <div class="scena" id="scena">
+    <div class="mapa" id="m3d" hidden><canvas aria-label="Položená mapa Česka s 3D modely elektráren. Elektrárny jdou vybrat i hledáním nebo ze seznamu níž."></canvas><div class="stitky3d" aria-hidden="true"></div></div>
+    <div class="mapa" id="m2d" hidden><svg id="m2d-svg" role="group" aria-label="Mapa elektráren v Česku"></svg></div>
+    <div class="uvod"><h1 id="h1">Elektrárny v Česku hodinu po hodině</h1><br><p id="veta" aria-live="off">Mapa {{POCET}} míst, která vyrábějí elektřinu, chystají se, nebo nikdy nevznikla.</p><button type="button" class="tl" id="proved">Provést mě</button></div>
+    <p id="napoveda-kolo" aria-hidden="true"></p>
+    <div class="klice">
+    <p id="mapa-emise-klic" class="emise-klic" hidden><i></i> 100 tisíc tun CO₂ v roce 2025. Vyšší sloupec, víc emisí.</p>
+    <div id="klic-male" class="emise-klic" hidden><p id="male-text"></p><div class="prep" id="male-druh" role="group" aria-label="Druh menších zdrojů"><button type="button" data-h="0" aria-pressed="true">Slunce</button><button type="button" data-h="1" aria-pressed="false">Voda</button><button type="button" data-h="2" aria-pressed="false">Vítr</button><button type="button" data-h="3" aria-pressed="false">Bioplyn</button><button type="button" data-h="4" aria-pressed="false">Plyn</button></div></div>
+    <p id="klic-sit" class="emise-klic" hidden><i class="s4"></i> 400 kV <i class="s2"></i> 220 kV <i class="sr2"></i> rozvodna</p>
+    </div>
+    <p id="m3d-chyba" class="pruvodce" hidden>Prohlížeč nepovolil 3D zobrazení, proto vidíte plochou mapu.</p>
+    <div class="nastroje">
+      <div class="prep" id="mapa-druh" role="group" aria-label="Druh mapy"><button type="button" data-h="3d" aria-pressed="true">Položená</button><button type="button" data-h="2d" aria-pressed="false">Plochá</button></div>
+      <div class="prep ikonky" role="group" aria-label="Přiblížení"><button type="button" id="z-plus" aria-label="Přiblížit">+</button><button type="button" id="z-minus" aria-label="Oddálit">−</button><button type="button" id="z-cela" aria-label="Celá mapa" title="Celá mapa"><svg viewBox="0 0 20 20" width="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10L10 4l7 6M5 9v7h10V9"/></svg></button><button type="button" id="z-vlevo" class="jen3d" aria-label="Otočit mapu doleva" title="Otočit doleva">↺</button><button type="button" id="z-vpravo" class="jen3d" aria-label="Otočit mapu doprava" title="Otočit doprava">↻</button><button type="button" id="cela-obr" aria-label="Na celou obrazovku" title="Na celou obrazovku"><svg viewBox="0 0 20 20" width="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div>
+      <div class="prep" id="vrstvy" role="group" aria-label="Vrstvy mapy"><button type="button" id="v-sit" aria-pressed="false" title="Vedení 400 a 220 kV a rozvodny">Síť</button><button type="button" id="v-male" aria-pressed="false" title="Tisíce menších výroben z evidence ERÚ">Menší zdroje</button><button type="button" id="mapa-emise" aria-pressed="false" title="Emise CO₂ podle elektráren">CO₂</button></div>
+      <div class="prep" id="filtr" role="group" aria-label="Druhy elektráren"></div>
+    </div>
+    <div class="pruvodce" id="pruvodce" role="region" aria-label="Průvodce" aria-live="polite" hidden><p id="pruv-text"></p><div><span id="pruv-kde"></span><button type="button" class="tl vedl" id="pruv-konec">Zavřít</button><button type="button" class="tl vedl" id="pruv-zpet">Zpět</button><button type="button" class="tl" id="pruv-dal">Dál</button></div></div>
+    <aside class="karta" id="karta" aria-label="Vybraná elektrárna" hidden><div class="k-media" id="karta-media" data-z="model"><div id="karta-zal" role="group" aria-label="Náhled"></div><button type="button" id="karta-zavri" aria-label="Zavřít kartu">×</button><div class="prohlizec" id="prohlizec"><canvas aria-label="Otočný 3D model"></canvas><div class="stitky"></div></div><div id="karta-jine"></div></div><div id="karta-text"></div></aside>
+  </div>
+  <div class="pult">
+    <div id="pristroje" role="group" aria-label="Hodnoty ve vybrané hodině"></div>
+    <div class="cas">
+      <div class="sady"><div class="prep" id="sada" role="group" aria-label="Která data ukázat"><button type="button" data-h="zive" aria-pressed="false" disabled><u></u><span>Živě</span></button><button type="button" data-h="prosinec" aria-pressed="true">Prosinec 2026</button></div><p id="stav-dat" aria-live="polite"></p></div>
+      <div class="cas-r"><p id="hodiny"></p><button type="button" class="tl" id="hraj" aria-pressed="false"><span>Přehrát prosinec</span></button><button type="button" class="tl vedl" id="rychlost" aria-label="Rychlost přehrávání">1×</button></div>
+      <div class="osa-ram"><svg id="osa-graf" viewBox="0 0 718 60" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="osa" min="0" max="718" value="708" step="1" aria-label="Hodina prosince 2026"></div>
+      <div id="osa-dny" aria-hidden="true"></div>
+      <p class="skoky" id="skoky"><button type="button" data-skok="max">Nejvyšší výroba</button><button type="button" data-skok="cena">Nejdražší hodina</button><button type="button" data-skok="dovoz">Největší dovoz</button><button type="button" data-skok="konec">Poslední měření</button></p>
+    </div>
+    <ul id="kontrolky" aria-label="Výkon podle zdrojů v MW"></ul>
+  </div>
+  <div class="rozsah"><h2 class="sr">Co je na mapě</h2><p><b>Co tu najdete</b> {{POCET}} míst. Zdroje zařazujeme od těchto výkonů:</p><ul>{{ROZSAH}}</ul><p class="pozn">Desítky tisíc menších zdrojů ukazuje vrstva Menší zdroje a hledání podle obce. V celkové výrobě ČEPS a ERÚ je započítané všechno.</p></div>
+</section>
+
+<section id="vyroba" class="oddil" style="--sb:var(--p-jadro)" aria-labelledby="h-vyroba">
+  <div class="hlavicka"><svg class="odboc" viewBox="0 0 40 30" aria-hidden="true"><path class="noz" d="M8 15H34"/><circle cx="8" cy="15" r="3"/></svg><h2 id="h-vyroba">Jádro drží rovnou čáru, uhlí tančí podle spotřeby</h2><p>Výroba celého Česka v prosinci 2026 podle zdrojů. Vyberte si, jak se na ni chcete dívat, a klikněte na hodinu, která vás zajímá.</p></div>
+  <div class="ovl"><div class="prep" id="vyroba-typ" role="group" aria-label="Zobrazení výroby"><button type="button" data-h="vrstvy" aria-pressed="true">Vrstvy</button><button type="button" data-h="cary" aria-pressed="false">Čáry</button><button type="button" data-h="dny" aria-pressed="false">Dny</button><button type="button" data-h="kalendar" aria-pressed="false">Kalendář</button><button type="button" data-h="cifernik" aria-pressed="false">Ciferník</button></div><div class="prep" id="vyroba-jed" role="group" aria-label="Jednotka"><button type="button" data-h="mw" aria-pressed="true">Výkon</button><button type="button" data-h="pc" aria-pressed="false">Podíl v %</button></div></div>
+  <div class="plocha"><div class="leg" id="vyroba-leg" role="group" aria-label="Zdroje v grafu"></div><div><svg class="gr" id="vyroba-graf" role="img" aria-labelledby="h-vyroba vyroba-nap"></svg></div></div>
+  <p class="nap" id="vyroba-nap"></p>
+</section>
+
+<section id="elektrarny" class="oddil" style="--sb:var(--p-uhli)" aria-labelledby="h-el">
+  <div class="hlavicka"><svg class="odboc" viewBox="0 0 40 30" aria-hidden="true"><path class="noz" d="M8 15H34"/><circle cx="8" cy="15" r="3"/></svg><h2 id="h-el">Dvě jaderné elektrárny vydají za čtvrtinu všech velkých zdrojů</h2><p>{{POCET}} míst od Temelína po čtyřmegawattové teplárny a záměry, které nikdy nevznikly. Kliknutím přeletíte na mapě přímo k elektrárně.</p></div>
+  <div class="ovl"><div class="prep" id="prehled-typ" role="group" aria-label="Zobrazení přehledu"><button type="button" data-h="mozaika" aria-pressed="true">Mozaika</button><button type="button" data-h="zebricek" aria-pressed="false">Žebříček</button><button type="button" data-h="galerie" aria-pressed="false">Galerie</button><button type="button" data-h="tabulka" aria-pressed="false">Tabulka</button></div><div class="prep" id="prehled-mira" role="group" aria-label="Hodnota"><button type="button" data-h="instal" aria-pressed="true">Instalovaný výkon</button><button type="button" data-h="emise" aria-pressed="false">Emise CO₂</button></div></div>
+  <div class="ovl"><div class="prep" id="prehled-stav" role="group" aria-label="Stav"><button type="button" data-h="jede" aria-pressed="true">V provozu</button><button type="button" data-h="plan" aria-pressed="false">Chystá se</button><button type="button" data-h="nepostaveno" aria-pressed="false">Nevzniklo</button><button type="button" data-h="ukonceno" aria-pressed="false">Skončilo</button><button type="button" data-h="vse" aria-pressed="false">Všechno</button></div><label class="sr" for="prehled-q">Hledat v přehledu</label><input class="pole-hl" id="prehled-q" type="search" placeholder="Název, kraj, provozovatel" autocomplete="off"><p class="pocet" id="prehled-pocet" aria-live="polite"></p></div>
+  <div id="prehled-plocha"></div>
+  <div class="legenda" id="prehled-legenda" role="group" aria-label="Legenda: druhy elektráren, klik filtruje"></div>
+  <p class="nap" id="prehled-leg-text"></p>
+  <div id="prehled-tab"><table><caption class="sr">Elektrárny v Česku: druh, stav, výkon, kraj a provozovatel</caption><thead><tr><th scope="col"><button type="button">Název</button></th><th scope="col"><button type="button">Druh</button></th><th scope="col"><button type="button">Stav</button></th><th scope="col"><button type="button" data-s="d">Výkon v MW</button></th><th scope="col"><button type="button">Kde</button></th><th scope="col"><button type="button">Provozovatel</button></th></tr></thead><tbody>
+{{TABULKA}}
+</tbody></table></div>
+  <p class="nap">Instalované výkony vycházejí z licencí ERÚ. Okamžitý výkon jednotlivých elektráren kromě jaderných se volně nezveřejňuje.</p>
+
+  <h3 class="mezi" id="mensi">A co ty ostatní? Je jich přes třicet tisíc</h3>
+  <p class="podnadpis" id="mensi-uvod"></p>
+  <div class="mensi"><div><ol id="mensi-graf" class="mensi-graf" aria-label="Licencované výrobny podle druhu: počet a výkon"></ol><p class="nap">Číslo u názvu je počet výroben, sloupec výkon. Světlá část sloupce jsou menší zdroje, které na mapě nemají vlastní model, najdete je ve vrstvě Menší zdroje. Domácí střechy do 50 kW licenci nepotřebují a v přehledu chybí. Data: <a href="https://eru.gov.cz/zpristupnena-data" target="_blank" rel="noopener">ERÚ, Zpřístupněná data</a>.</p></div>
+  <div class="obec"><label for="obec-q">Co se vyrábí ve vaší obci</label><input id="obec-q" class="pole-hl" type="search" placeholder="Napište název obce" autocomplete="off"><ul id="obec-sez" hidden></ul><div id="obec-vys" aria-live="polite"></div></div></div>
+</section>
+
+<section id="emise" class="oddil" style="--sb:var(--p-uhli)" aria-labelledby="h-em">
+  <div class="hlavicka"><svg class="odboc" viewBox="0 0 40 30" aria-hidden="true"><path class="noz" d="M8 15H34"/><circle cx="8" cy="15" r="3"/></svg><h2 id="h-em">Uhlí dá třetinu elektřiny a přes čtyři pětiny jejích emisí</h2><p>Sledujte cestu od komína po zásuvku. Kouř teče doleva, proud doprava. Najetím na pás uvidíte čísla, klepnutím ho podržíte.</p></div>
+  <div class="ovl"><div class="prep" id="tok-rok" role="group" aria-label="Rok"><button type="button" data-h="2025" aria-pressed="true">2025</button><button type="button" data-h="2022" aria-pressed="false">2022</button></div><p id="tok-mix"></p></div>
+  <div class="plocha"><div class="posuv"><svg id="tok-graf" role="img" aria-label="Tok elektřiny v Česku: emise podle zdrojů, výroba, síť a spotřeba. Hodnoty jsou i v textu pod grafem."></svg></div></div>
+  <p class="nap posun">Graf je širší než displej, posuňte ho prstem do strany.</p>
+  <div class="cokdyby"><p><b>Co kdyby</b> se <output id="tok-zam-v" for="tok-zam">0 %</output> uhelné elektřiny nahradilo</p><div class="prep" id="tok-cim" role="group" aria-label="Čím nahradit uhlí"><button type="button" data-h="vitr" aria-pressed="true">větrem</button><button type="button" data-h="slunce" aria-pressed="false">sluncem</button><button type="button" data-h="jadro" aria-pressed="false">jádrem</button><button type="button" data-h="plyn" aria-pressed="false">plynem</button></div><input type="range" id="tok-zam" min="0" max="100" step="5" value="0" aria-label="Kolik procent uhelné elektřiny nahradit"><p id="tok-uspora" aria-live="polite"></p></div>
+  <p class="nap">Emise jsou odhad pro celý životní cyklus zdroje podle koeficientů IPCC (uhlí 820 g na kWh, plyn 490, biomasa 230, slunce 48, voda 24, jádro 12, vítr 11). Přepočet „co kdyby“ jen vymění koeficient, neřeší, jestli by síť vydržela. Tok za rok 2022: <a href="https://faktaoklimatu.cz/infografiky/elektrina-cr" target="_blank" rel="noopener">Elektřina v ČR</a>, Fakta o klimatu, <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" target="_blank" rel="noopener">CC BY 4.0</a>, překresleno. Rok 2025 je dopočtený stejným postupem z roční zprávy ERÚ.</p>
+
+  <h3 class="mezi">Kdo kolik vypouští</h3>
+  <div class="ovl"><button type="button" class="tl" id="kominy-hraj" aria-pressed="false">Přehrát roky</button><label class="rok">Rok <b id="kominy-rok-v">2025</b><input type="range" id="kominy-rok" min="2013" max="2025" value="2025" step="1"></label><div class="prep" id="kominy-kdo" role="group" aria-label="Které zdroje"><button type="button" data-h="el" aria-pressed="true">Elektrárny a teplárny</button><button type="button" data-h="vse" aria-pressed="false">I průmysl</button></div></div>
+  <p class="kominy-klic"><i></i> 100 tisíc tun CO₂ za rok</p>
+  <div id="kominy"></div>
+  <p class="nap" id="kominy-text"></p>
+  <p class="nap">Ověřené emise z <a href="https://climate.ec.europa.eu/eu-action/eu-emissions-trading-system-eu-ets/union-registry_en" target="_blank" rel="noopener">evropského registru povolenek</a>. Zahrnují i výrobu tepla a páry, proto nejdou dělit vyrobenou elektřinou. Biomasa se do nich nepočítá. Nápad s dílky: <a href="https://faktaoklimatu.cz/infografiky/nejvetsi-emitenti-cr" target="_blank" rel="noopener">Největší emitenti v ČR</a>, Fakta o klimatu.</p>
+
+  <h3 class="mezi">Emise Česka od roku 1990 klesly na polovinu</h3>
+  <div class="ovl"><div class="prep" id="vyvoj-typ" role="group" aria-label="Zobrazení vývoje"><button type="button" data-h="vrstvy" aria-pressed="true">Miliony tun</button><button type="button" data-h="zmena" aria-pressed="false">Změna proti roku 1990</button></div></div>
+  <div class="plocha"><div class="leg-s" id="vyvoj-leg" hidden></div><div><svg class="gr" id="vyvoj-graf" role="img" aria-label="Emise skleníkových plynů v Česku 1990 až 2024 podle sektorů"></svg></div></div>
+  <p class="nap">Skleníkové plyny přepočtené na CO₂, bez lesů a využití půdy. Data <a href="https://ec.europa.eu/eurostat/databrowser/view/env_air_gge/default/table?lang=en" target="_blank" rel="noopener">Eurostat</a>, dělení na sektory podle infografiky <a href="https://faktaoklimatu.cz/infografiky/emise-cr-vyvoj" target="_blank" rel="noopener">Emise skleníkových plynů v ČR</a>, Fakta o klimatu, CC BY 4.0.</p>
+</section>
+
+<section id="hranice" class="oddil" style="--sb:var(--p-voda)" aria-labelledby="h-hr">
+  <div class="hlavicka"><svg class="odboc" viewBox="0 0 40 30" aria-hidden="true"><path class="noz" d="M8 15H34"/><circle cx="8" cy="15" r="3"/></svg><h2 id="h-hr">Ze severu přitéká, na jih odtéká</h2><p>Česko v prosinci vyvezlo o 645 GWh víc, než dovezlo, asi desetinu vlastní spotřeby. Schéma ukazuje hodinu vybranou na časové ose.</p></div>
+  <div class="dvoj">
+    <div><h3 id="h-schema">Hranice ve vybrané hodině</h3><div class="plocha"><svg id="schema" viewBox="0 0 600 320" role="img" aria-label="Schéma toků elektřiny mezi Českem a sousedy"></svg></div><p class="nap"><span style="color:var(--d-dovoz)">■</span> k nám &nbsp; <span style="color:var(--d-vyvoz)">■</span> od nás. Tloušťka čáry a rychlost odpovídají výkonu.</p></div>
+    <div><h3>Celý měsíc a deset let</h3><div class="ovl"><div class="prep" id="hranice-typ" role="group" aria-label="Zobrazení výměny"><button type="button" data-h="saldo" aria-pressed="true">Saldo</button><button type="button" data-h="po" aria-pressed="false">Podle zemí</button><button type="button" data-h="kalendar" aria-pressed="false">Kalendář</button><button type="button" data-h="roky" aria-pressed="false">Roky</button></div></div><div class="plocha"><div><svg class="gr" id="hranice-graf" role="img" aria-labelledby="hranice-nap"></svg></div></div><p class="nap" id="hranice-nap"></p></div>
+    <div style="grid-column:1/-1"><h3>Za kolik se prodávala</h3><div class="ovl"><div class="prep" id="cena-typ" role="group" aria-label="Zobrazení ceny"><button type="button" data-h="rozpeti" aria-pressed="true">Rozpětí za den</button><button type="button" data-h="mapa" aria-pressed="false">Cenová mapa</button><button type="button" data-h="hodnota" aria-pressed="false">Cena denní spotřeby</button></div></div><div class="plocha"><div><svg class="gr" id="cena-graf" role="img" aria-labelledby="cena-nap"></svg></div></div><p class="nap" id="cena-nap"></p></div>
+  </div>
+</section>
+
+<section id="kamery" class="oddil" style="--sb:var(--p-plyn)" aria-labelledby="h-kam">
+  <div class="hlavicka"><svg class="odboc" viewBox="0 0 40 30" aria-hidden="true"><path class="noz" d="M8 15H34"/><circle cx="8" cy="15" r="3"/></svg><h2 id="h-kam">Pára nad Dukovany, od úsvitu do tmy</h2><p>Meteorologické kamery stojí překvapivě blízko elektráren. Najetím si obraz přiblížíte, tlačítkem Živě přepnete na aktuální snímek, pokud ho prohlížeč povolí.</p></div>
+  <div id="kamery-seznam"></div>
+  <p class="nap">Snímky: Český hydrometeorologický ústav, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" target="_blank" rel="noopener">CC BY 4.0</a>, oříznuto a složeno do časosběru.</p>
+  <div class="prohl"><b>Dovnitř elektráren:</b> <a class="tl vedl" href="https://virtualniprohlidky.cez.cz/cez-temelin" target="_blank" rel="noopener">Temelín</a><a class="tl vedl" href="https://virtualniprohlidky.cez.cz/cez-dukovany" target="_blank" rel="noopener">Dukovany</a><a class="tl vedl" href="https://virtualniprohlidky.cez.cz/cez-dlouhe-strane" target="_blank" rel="noopener">Dlouhé stráně</a><a class="tl vedl" href="https://virtualniprohlidky.cez.cz/cez-ledvice" target="_blank" rel="noopener">Ledvice</a><a class="tl vedl" href="https://virtualniprohlidky.cez.cz/cez-lipno" target="_blank" rel="noopener">Lipno</a><a class="tl vedl" href="https://virtualniprohlidky.cez.cz/" target="_blank" rel="noopener">Všechny prohlídky ČEZ</a></div>
+</section>
+
+<section id="data" class="oddil" style="--sb:var(--signal)" aria-labelledby="h-data">
+  <div class="hlavicka"><svg class="odboc" viewBox="0 0 40 30" aria-hidden="true"><path class="noz" d="M8 15H34"/><circle cx="8" cy="15" r="3"/></svg><h2 id="h-data">Na co se lidé ptají a odkud to víme</h2><p>Všechna čísla jsou z veřejných zdrojů a zachycují prosinec 2026. Stránka se sama neaktualizuje.</p></div>
+  <div class="otazky">
+{{FAQ}}
+  </div>
+  <div class="zdroje-t"><h3 style="margin-bottom:12px">Odkud jsou data</h3><div class="posuv"><table><thead><tr><th scope="col">Co</th><th scope="col">Zdroj</th><th scope="col">Jak často vychází</th></tr></thead><tbody>
+    <tr><td>Výroba podle zdrojů, spotřeba, toky přes hranice</td><td><a href="https://www.ceps.cz/cs/data">ČEPS</a></td><td>po minutách, veřejná webová služba bez registrace</td></tr>
+    <tr><td>Všechny licencované výrobny</td><td><a href="https://eru.gov.cz/zpristupnena-data">ERÚ, Zpřístupněná data</a>; polohy katastrů <a href="https://vdp.cuzk.gov.cz/">ČÚZK, RÚIAN</a>, CC BY 4.0</td><td>jednou za měsíc</td></tr>
+    <tr><td>Přenosová síť</td><td><a href="https://www.openstreetmap.org/copyright">© přispěvatelé OpenStreetMap</a>, licence ODbL</td><td>průběžně</td></tr>
+    <tr><td>Stav jaderných bloků</td><td><a href="https://www.cez.cz/cs/pro-media/aktuality-z-jadernych-elektraren">ČEZ</a></td><td>denně, hodnoty v 7.00</td></tr>
+    <tr><td>Instalované výkony a licence</td><td><a href="https://licence.eru.cz/">ERÚ, vyhledávač licencí</a></td><td>průběžně</td></tr>
+    <tr><td>Cena na denním trhu</td><td><a href="https://www.smard.de/home/datennutzung">Bundesnetzagentur | SMARD.de</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs">CC BY 4.0</a></td><td>denně, po čtvrthodinách</td></tr>
+    <tr><td>Emise jednotlivých zařízení</td><td><a href="https://climate.ec.europa.eu/eu-action/eu-emissions-trading-system-eu-ets/union-registry_en">Evropská komise, Union Registry</a></td><td>jednou za rok, na jaře</td></tr>
+    <tr><td>Tok elektřiny, dělení emisí na sektory</td><td><a href="https://faktaoklimatu.cz/">Fakta o klimatu</a>, licence CC BY 4.0</td><td>jednou za rok</td></tr>
+    <tr><td>Řeky</td><td><a href="https://www.openstreetmap.org/copyright">© přispěvatelé OpenStreetMap</a>, licence ODbL, podklad z Moraviště</td><td>průběžně</td></tr>
+    <tr><td>Roční bilance</td><td><a href="https://eru.gov.cz/sites/default/files/obsah/prilohy/eruelektro2025.pdf">ERÚ, roční zpráva 2025</a></td><td>jednou za rok</td></tr>
+    <tr><td>Polohy</td><td><a href="https://www.openstreetmap.org/copyright">© přispěvatelé OpenStreetMap</a>, licence ODbL</td><td>průběžně</td></tr>
+    <tr><td>Fotografie</td><td><a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, autor a licence u každé fotky</td><td></td></tr>
+  </tbody></table></div></div>
+</section>
+</main>
+<footer class="pata"><p class="znak"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M0 12H34" stroke="currentColor" stroke-width="5"/></svg>Dozorna</p><div><p>3D modely Temelína a Dukovan sledují skutečné uspořádání staveb. Vodní díla vycházejí ze skutečných rozměrů hrází. Ostatní modely jsou typové: sedí druh a počet bloků, tvary, výšky a rozmístění budov jsou zjednodušené. Na položené mapě jsou modely proti krajině silně zvětšené.</p><p>Rychlost vrtulí, množství páry a noční záře na mapě ukazují, jak byl v dané hodině vytížený celý druh zdroje, ne jednotlivá elektrárna.</p><p>Hranice krajů: <a href="https://github.com/siwekm/czech-geojson">czech-geojson</a>, zjednodušeno.</p></div></footer>
+<div id="bublina" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="geo-ceps.js"></script><script src="reky.js"></script><script src="data-cas.js"></script><script src="zive-snimek.js"></script><script src="vyrobny.js"></script><script src="sit.js"></script><script src="mista.js"></script><script src="mista-dalsi.js"></script><script src="trh.js"></script><script src="emise.js"></script><script src="foto.js"></script>
+<script src="spolecne.js"></script><script src="kamery.js"></script><script src="model3d.js"></script><script src="mapa3d.js"></script><script src="mapa2d.js"></script><script src="grafy.js"></script><script src="karta.js"></script><script src="emise-grafy.js"></script><script src="prehled.js"></script><script src="mensi.js"></script><script src="portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+mimogit-hesla/
+tajne/
+/vendor/
+/node_modules/
+/dist/
+/public/build/
+/storage/*.key
+.DS_Store
+*.log
+
+# sestavený web a živá data dělá GitHub Actions
+/web/
+/zive.json
+__pycache__/

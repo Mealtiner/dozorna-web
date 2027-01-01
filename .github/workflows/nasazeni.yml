@@ -1,0 +1,73 @@
+name: Nasazení
+
+# Sestaví web, stáhne živá data z ČEPS a SMARD a nasadí na GitHub Pages.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sestaveni:
+    name: Sestavení
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      nasadit: ${{ steps.data.outputs.nasadit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Živá data
+        id: data
+        env:
+          SPUSTIL: ${{ github.event_name }}
+        run: |
+          for pokus in 1 2 3; do
+            if python3 nastroje/zive.py zive.json; then echo "nasadit=ano" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 15
+          done
+          if [ "$SPUSTIL" = "schedule" ]; then
+            echo "::warning::Živá data se nestáhla, na webu zůstává poslední verze."
+            echo "nasadit=ne" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "::warning::Živá data se nestáhla, beru poslední z webu."
+          ADRESA=$(node -p "require('./nastroje/web.json').adresa")
+          curl -fsS --max-time 20 "$ADRESA/zive.json" -o zive.json || rm -f zive.json
+          echo "nasadit=ano" >> "$GITHUB_OUTPUT"
+      - name: Sestavení a kontrola
+        if: steps.data.outputs.nasadit == 'ano'
+        run: node nastroje/sestav.js && node nastroje/web.js && node nastroje/kontrola_webu.js
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.data.outputs.nasadit == 'ano'
+        with:
+          path: web
+          retention-days: 1
+
+  nasazeni:
+    name: Nasazení na Pages
+    needs: sestaveni
+    if: needs.sestaveni.outputs.nasadit == 'ano'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.nasazeni.outputs.page_url }}
+    steps:
+      - id: nasazeni
+        uses: actions/deploy-pages@v5
